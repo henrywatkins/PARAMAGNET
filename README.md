@@ -13,7 +13,7 @@ Prerequisites:
 How to install/compile:
 -----------------------
 
-Clone the repository and cd into the main directory. Ensure the environment variables are set for the PETSc directory; this should be in the .bashrc file. Install with the command `make all`. This will create a binary in the bin directory.
+Clone the repository and cd into the main directory. Ensure the environment variables are set for the PETSc directory; this should be in the .bashrc file. Install with the command `make all`. This will create a binary called MAGNET
 
 How to define a simulation problem:
 -----------------------------------
@@ -42,4 +42,4 @@ Once all modifications to the Global and Initial files are complete, recompile t
 How to run:
 -----------
 
-Set the number of OpenMP threads using `OPENMP_NUM_THREADS=N` where the number of threads is N. Run with the command `./bin/MAGNET`. The output can be found in raw ASCII format and VTK format in the `output` directory.
+Set the number of OpenMP threads using `OPENMP_NUM_THREADS=N` where the number of threads is N. Run with the command `./bin/MAGNET`. The output can be found in raw ASCII format and VTK format files.

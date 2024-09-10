@@ -22,7 +22,7 @@
  const double    n0=1e26;   //initial number density of electrons in m^-3
  const double    T0=20*1.6e-19;   //initial temperature of electrons in
  const int       Z=1;             //The ionization state of the plasma
- const double    period=0.5e-9;  //Time period of simulation in seconds
+ const double    period=0.0001e-9;  //Time period of simulation in seconds
  const double    xDom=1.0e-3;     //Physical size of simulation in x in metres
  const double    yDom=0.01e-3;    //Physical size of simulation in y in metres
  const double    zDom=2.0e-3;     //Physical size of simulation in z in metres
@@ -42,7 +42,7 @@
  const double    Lx=xDom/l0;    // x Length, in units of the initial collisional mean free path
  const double    Ly=yDom/l0;    // y length
  const double    Lz=zDom/l0;    // z length
- const int       m=5000;        //number of time steps
+ const int       m=5;        //number of time steps
  const int       nx=64;         //number of space steps/mesh size in x
  const int       ny=4;      //mesh size in y
  const int       nz=128;         //mesh size in z
@@ -53,7 +53,7 @@
  const double   dy=Ly/(double)(ny-1);
  const double   dz=Lz/(double)(nz-1);
  const double   alpha= dt/(2*dx);
- const double   beta= dt/(2*dy);
+ const double   betad= dt/(2*dy);
  const double   gammad= dt/(2*dz);
  const double   flim=0.06;
  //################################
@@ -70,7 +70,7 @@
  //################################
  //     Set Output variables
  //################################
-const int tfrac=50;
+const int tfrac=1;
 const int nout=1;        //Denstiy
 const int Vout=0;        //Velocity
 const int Tout=1;        //Temperature

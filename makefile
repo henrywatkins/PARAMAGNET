@@ -28,7 +28,6 @@ all: MAGNET
 
 MAGNET: ${OBJS}
 	${CC} ${LDFLAGS} ${OBJS} ${PETSC_LIB} -o ${BINS}
-	mv MAGNET bin
 	rm *.o
 
 MAGNET.o: MAGNET.cpp  Global.h TransportCoeff.h Output.h Initial.h

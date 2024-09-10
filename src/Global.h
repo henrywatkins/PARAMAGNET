@@ -13,7 +13,7 @@
 
 //------------Reference-Values-----------------------------
 //These are the initial values of the density and temperature that are used to make the variable dimensionless
-extern const double n0,T0,flim,coulog0,l0,tei0,wl,wn,period,xDom,yDom,zDom,T,Lx,Ly,Lz,dt,dx,dy,dz,alpha,beta,gammad,brag,R,mu,omega,nc,Intensity,Pc,IBc, theta;
+extern const double n0,T0,flim,coulog0,l0,tei0,wl,wn,period,xDom,yDom,zDom,T,Lx,Ly,Lz,dt,dx,dy,dz,alpha,betad,gammad,brag,R,mu,omega,nc,Intensity,Pc,IBc, theta;
 extern const int    Z,m,nx,ny,nz,N,vars;
 //-----------Output-Definitions------------------------------
 extern const int tfrac;

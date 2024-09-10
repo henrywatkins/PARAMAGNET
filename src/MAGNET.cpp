@@ -116,7 +116,7 @@ int main(int argc,char **argv)
 
     PetscTime(&t1);                      //First time point for timing the program
 
-    cout<<"alpha= "<<alpha<<" beta= "<<beta<<" gamma= "<<gammad<<" IBC="<<IBc<<" Pc="<<Pc<<endl;
+    cout<<"alpha= "<<alpha<<" betad= "<<betad<<" gamma= "<<gammad<<" IBC="<<IBc<<" Pc="<<Pc<<endl;
 
     SNESCreate(PETSC_COMM_WORLD,&snes);  //Create nonlinear solve
 
@@ -220,38 +220,38 @@ int main(int argc,char **argv)
 
     //Density output
     ofstream myfile1;
-    myfile1.open("./output/ASCIIOutput/noutput.txt");
+    myfile1.open("noutput.txt");
 
     //Velocity output
     ofstream myfile2;
-    myfile2.open("./output/ASCIIOutput/Voutput.txt");
+    myfile2.open("Voutput.txt");
 
     //Temperature output
     ofstream myfile3;
-    myfile3.open("./output/ASCIIOutput/Toutput.txt");
+    myfile3.open("Toutput.txt");
 
     //Electric field output
     ofstream myfile4;
-    myfile4.open("./output/ASCIIOutput/Eoutput.txt");
+    myfile4.open("Eoutput.txt");
 
     //Magnetic field output
     ofstream myfile5;
-    myfile5.open("./output/ASCIIOutput/Boutput.txt");
+    myfile5.open("Boutput.txt");
 
     //Current output
     ofstream myfile6;
-    myfile6.open("./output/ASCIIOutput/joutput.txt");
+    myfile6.open("joutput.txt");
 
     //Heat flow output
     ofstream myfile7;
-    myfile7.open("./output/ASCIIOutput/qoutput.txt");
+    myfile7.open("qoutput.txt");
 
     //laser output
     ofstream myfile8;
-    myfile8.open("./output/ASCIIOutput/laserintensity.txt");
+    myfile8.open("laserintensity.txt");
 
     ofstream myfile9;
-    myfile9.open("./output/ASCIIOutput/laserintensity2.txt");
+    myfile9.open("laserintensity2.txt");
 
 
 
@@ -264,7 +264,7 @@ int main(int argc,char **argv)
     //###################################################
 
     ofstream parafile;
-    parafile.open("./output/VTKOutput/VTKoutput.0.vtk");
+    parafile.open("VTKoutput.0.vtk");
 
     VTKOutput(parafile,y,user.laser,user.laser2);
 
@@ -703,54 +703,54 @@ PetscErrorCode FormFunction(SNES snes,Vec x,Vec f,void *ctx){
                 //###################################################
 
                 //Continuity equation
-                ff[nin]=xx[nin]*(1.0+alpha*(xx[Vxin+d1x]-xx[Vxin+d2x])+beta*(xx[Vyin+d1y]-xx[Vyin+d2y])+gammad*(xx[Vzin+d1z]-xx[Vzin+d2z]))+alpha*xx[Vxin]*(xx[nin+d1x]-xx[nin+d2x])+beta*xx[Vyin]*(xx[nin+d1y]-xx[nin+d2y])+gammad*xx[Vzin]*(xx[nin+d1z]-xx[nin+d2z])-bb[nin];
+                ff[nin]=xx[nin]*(1.0+alpha*(xx[Vxin+d1x]-xx[Vxin+d2x])+betad*(xx[Vyin+d1y]-xx[Vyin+d2y])+gammad*(xx[Vzin+d1z]-xx[Vzin+d2z]))+alpha*xx[Vxin]*(xx[nin+d1x]-xx[nin+d2x])+betad*xx[Vyin]*(xx[nin+d1y]-xx[nin+d2y])+gammad*xx[Vzin]*(xx[nin+d1z]-xx[nin+d2z])-bb[nin];
 
                 //X Momentum
-                ff[Vxin]=R*xx[nin]*(xx[Vxin]-bb[Vxin]+alpha*xx[Vxin]*(xx[Vxin+d1x]-xx[Vxin+d2x])+beta*xx[Vyin]*(xx[Vxin+d1y]-xx[Vxin+d2y])+gammad*xx[Vzin]*(xx[Vxin+d1z]-xx[Vxin+d2z]))+0.5*(alpha*xx[nin]*(xx[Tin+d1x]-xx[Tin+d2x])+alpha*xx[Tin]*(xx[nin+d1x]-xx[nin+d2x]))-dt*xx[jyin]*xx[Bzin]+dt*xx[jzin]*xx[Byin]+alpha*bb[nin]*(lasnormx1-lasnormx2)*Pc;
+                ff[Vxin]=R*xx[nin]*(xx[Vxin]-bb[Vxin]+alpha*xx[Vxin]*(xx[Vxin+d1x]-xx[Vxin+d2x])+betad*xx[Vyin]*(xx[Vxin+d1y]-xx[Vxin+d2y])+gammad*xx[Vzin]*(xx[Vxin+d1z]-xx[Vxin+d2z]))+0.5*(alpha*xx[nin]*(xx[Tin+d1x]-xx[Tin+d2x])+alpha*xx[Tin]*(xx[nin+d1x]-xx[nin+d2x]))-dt*xx[jyin]*xx[Bzin]+dt*xx[jzin]*xx[Byin]+alpha*bb[nin]*(lasnormx1-lasnormx2)*Pc;
 
                 //Y Momentum
-                ff[Vyin]=R*xx[nin]*(xx[Vyin]-bb[Vyin]+alpha*xx[Vxin]*(xx[Vyin+d1x]-xx[Vyin+d2x])+beta*xx[Vyin]*(xx[Vyin+d1y]-xx[Vyin+d2y])+gammad*xx[Vzin]*(xx[Vyin+d1z]-xx[Vyin+d2z]))+0.5*(beta*xx[nin]*(xx[Tin+d1y]-xx[Tin+d2y])+beta*xx[Tin]*(xx[nin+d1y]-xx[nin+d2y]))+dt*xx[jxin]*xx[Bzin]-dt*xx[jzin]*xx[Bxin]+beta*bb[nin]*(lasnormy1-lasnormy2)*Pc;
+                ff[Vyin]=R*xx[nin]*(xx[Vyin]-bb[Vyin]+alpha*xx[Vxin]*(xx[Vyin+d1x]-xx[Vyin+d2x])+betad*xx[Vyin]*(xx[Vyin+d1y]-xx[Vyin+d2y])+gammad*xx[Vzin]*(xx[Vyin+d1z]-xx[Vyin+d2z]))+0.5*(betad*xx[nin]*(xx[Tin+d1y]-xx[Tin+d2y])+betad*xx[Tin]*(xx[nin+d1y]-xx[nin+d2y]))+dt*xx[jxin]*xx[Bzin]-dt*xx[jzin]*xx[Bxin]+betad*bb[nin]*(lasnormy1-lasnormy2)*Pc;
 
                 //Z Momentum
-                ff[Vzin]=R*xx[nin]*(xx[Vzin]-bb[Vzin]+alpha*xx[Vxin]*(xx[Vzin+d1x]-xx[Vzin+d2x])+beta*xx[Vyin]*(xx[Vzin+d1y]-xx[Vzin+d2y])+gammad*xx[Vzin]*(xx[Vzin+d1z]-xx[Vzin+d2z]))+0.5*(gammad*xx[nin]*(xx[Tin+d1z]-xx[Tin+d2z])+gammad*xx[Tin]*(xx[nin+d1z]-xx[nin+d2z]))-dt*xx[jxin]*xx[Byin]+dt*xx[jyin]*xx[Bxin]+gammad*bb[nin]*(lasnormz1-lasnormz2)*Pc;
+                ff[Vzin]=R*xx[nin]*(xx[Vzin]-bb[Vzin]+alpha*xx[Vxin]*(xx[Vzin+d1x]-xx[Vzin+d2x])+betad*xx[Vyin]*(xx[Vzin+d1y]-xx[Vzin+d2y])+gammad*xx[Vzin]*(xx[Vzin+d1z]-xx[Vzin+d2z]))+0.5*(gammad*xx[nin]*(xx[Tin+d1z]-xx[Tin+d2z])+gammad*xx[Tin]*(xx[nin+d1z]-xx[nin+d2z]))-dt*xx[jxin]*xx[Byin]+dt*xx[jyin]*xx[Bxin]+gammad*bb[nin]*(lasnormz1-lasnormz2)*Pc;
 
                 //Energy
-                ff[Tin]=1.5*xx[nin]*(xx[Tin]-bb[Tin]+alpha*xx[Vxin]*(xx[Tin+d1x]-xx[Tin+d2x])+beta*xx[Vyin]*(xx[Tin+d1y]-xx[Tin+d2y])+gammad*xx[Vzin]*(xx[Tin+d1z]-xx[Tin+d2z]))+2*((alpha*(xx[qxin+d1x]-xx[qxin+d2x])+beta*(xx[qyin+d1y]-xx[qyin+d2y])+gammad*(xx[qzin+d1z]-xx[qzin+d2z])))+xx[nin]*xx[Tin]*(alpha*(xx[Vxin+d1x]-xx[Vxin+d2x])+beta*(xx[Vyin+d1y]-xx[Vyin+d2y])+gammad*(xx[Vzin+d1z]-xx[Vzin+d2z]))-2*dt*((xx[Exin]+xx[Vyin]*xx[Bzin]-xx[Vzin]*xx[Byin])*xx[jxin]+(xx[Eyin]+xx[Vzin]*xx[Bxin]-xx[Vxin]*xx[Bzin])*xx[jyin]+(xx[Ezin]+xx[Vxin]*xx[Byin]-xx[Vyin]*xx[Bxin])*xx[jzin])-dt*IBc*bb[nin]*bb[nin]*(lasnorm/pow(bb[Tin],1.5));
+                ff[Tin]=1.5*xx[nin]*(xx[Tin]-bb[Tin]+alpha*xx[Vxin]*(xx[Tin+d1x]-xx[Tin+d2x])+betad*xx[Vyin]*(xx[Tin+d1y]-xx[Tin+d2y])+gammad*xx[Vzin]*(xx[Tin+d1z]-xx[Tin+d2z]))+2*((alpha*(xx[qxin+d1x]-xx[qxin+d2x])+betad*(xx[qyin+d1y]-xx[qyin+d2y])+gammad*(xx[qzin+d1z]-xx[qzin+d2z])))+xx[nin]*xx[Tin]*(alpha*(xx[Vxin+d1x]-xx[Vxin+d2x])+betad*(xx[Vyin+d1y]-xx[Vyin+d2y])+gammad*(xx[Vzin+d1z]-xx[Vzin+d2z]))-2*dt*((xx[Exin]+xx[Vyin]*xx[Bzin]-xx[Vzin]*xx[Byin])*xx[jxin]+(xx[Eyin]+xx[Vzin]*xx[Bxin]-xx[Vxin]*xx[Bzin])*xx[jyin]+(xx[Ezin]+xx[Vxin]*xx[Byin]-xx[Vyin]*xx[Bxin])*xx[jzin])-dt*IBc*bb[nin]*bb[nin]*(lasnorm/pow(bb[Tin],1.5));
 
                 //X Ohms law
                 bierx=0;//0.5*alpha*(xx[Tin]*(xx[nin+d1x]-xx[nin+d2x])+xx[nin]*(xx[Tin+d1x]-xx[Tin+d2x]))/dt;
-                ff[Exin]=xx[nin]*(xx[Exin]+xx[Vyin]*xx[Bzin]-xx[Vzin]*xx[Byin])+bierx-(resistivity[0]*xx[jxin]+resistivity[1]*xx[jyin]+resistivity[2]*xx[jzin])/pow(xx[Tin],1.5)+0.5*xx[nin]*(thermoelectric[0]*alpha*(xx[Tin+d1x]-xx[Tin+d2x])+thermoelectric[1]*beta*(xx[Tin+d1y]-xx[Tin+d2y])+thermoelectric[2]*gammad*(xx[Tin+d1z]-xx[Tin+d2z]));
+                ff[Exin]=xx[nin]*(xx[Exin]+xx[Vyin]*xx[Bzin]-xx[Vzin]*xx[Byin])+bierx-(resistivity[0]*xx[jxin]+resistivity[1]*xx[jyin]+resistivity[2]*xx[jzin])/pow(xx[Tin],1.5)+0.5*xx[nin]*(thermoelectric[0]*alpha*(xx[Tin+d1x]-xx[Tin+d2x])+thermoelectric[1]*betad*(xx[Tin+d1y]-xx[Tin+d2y])+thermoelectric[2]*gammad*(xx[Tin+d1z]-xx[Tin+d2z]));
 
                 //Y Ohms law
-                biery=0;//0.5*beta*(xx[Tin]*(xx[nin+d1y]-xx[nin+d2y])+xx[nin]*(xx[Tin+d1y]-xx[Tin+d2y]))/dt;
-                ff[Eyin]=xx[nin]*(xx[Eyin]+xx[Vzin]*xx[Bxin]-xx[Vxin]*xx[Bzin])+biery-(resistivity[3]*xx[jxin]+resistivity[4]*xx[jyin]+resistivity[5]*xx[jzin])/pow(xx[Tin],1.5)+0.5*xx[nin]*(thermoelectric[3]*alpha*(xx[Tin+d1x]-xx[Tin+d2x])+thermoelectric[4]*beta*(xx[Tin+d1y]-xx[Tin+d2y])+thermoelectric[5]*gammad*(xx[Tin+d1z]-xx[Tin+d2z]));
+                biery=0;//0.5*betad*(xx[Tin]*(xx[nin+d1y]-xx[nin+d2y])+xx[nin]*(xx[Tin+d1y]-xx[Tin+d2y]))/dt;
+                ff[Eyin]=xx[nin]*(xx[Eyin]+xx[Vzin]*xx[Bxin]-xx[Vxin]*xx[Bzin])+biery-(resistivity[3]*xx[jxin]+resistivity[4]*xx[jyin]+resistivity[5]*xx[jzin])/pow(xx[Tin],1.5)+0.5*xx[nin]*(thermoelectric[3]*alpha*(xx[Tin+d1x]-xx[Tin+d2x])+thermoelectric[4]*betad*(xx[Tin+d1y]-xx[Tin+d2y])+thermoelectric[5]*gammad*(xx[Tin+d1z]-xx[Tin+d2z]));
 
                 //Z Ohms law
                 bierz=0;//0.5*gammad*(xx[Tin]*(xx[nin+d1z]-xx[nin+d2z])+xx[nin]*(xx[Tin+d1z]-xx[Tin+d2z]))/dt;
-                ff[Ezin]=xx[nin]*(xx[Ezin]+xx[Vxin]*xx[Byin]-xx[Vyin]*xx[Bxin])+bierz-(resistivity[6]*xx[jxin]+resistivity[7]*xx[jyin]+resistivity[8]*xx[jzin])/pow(xx[Tin],1.5)+0.5*xx[nin]*(thermoelectric[6]*alpha*(xx[Tin+d1x]-xx[Tin+d2x])+thermoelectric[7]*beta*(xx[Tin+d1y]-xx[Tin+d2y])+thermoelectric[8]*gammad*(xx[Tin+d1z]-xx[Tin+d2z]));
+                ff[Ezin]=xx[nin]*(xx[Ezin]+xx[Vxin]*xx[Byin]-xx[Vyin]*xx[Bxin])+bierz-(resistivity[6]*xx[jxin]+resistivity[7]*xx[jyin]+resistivity[8]*xx[jzin])/pow(xx[Tin],1.5)+0.5*xx[nin]*(thermoelectric[6]*alpha*(xx[Tin+d1x]-xx[Tin+d2x])+thermoelectric[7]*betad*(xx[Tin+d1y]-xx[Tin+d2y])+thermoelectric[8]*gammad*(xx[Tin+d1z]-xx[Tin+d2z]));
 
                 //X Faraday
-                ff[Bxin]=xx[Bxin]-bb[Bxin]+beta*(xx[Ezin+d1y]-xx[Ezin+d2y])-gammad*(xx[Eyin+d1z]-xx[Eyin+d2z]);
+                ff[Bxin]=xx[Bxin]-bb[Bxin]+betad*(xx[Ezin+d1y]-xx[Ezin+d2y])-gammad*(xx[Eyin+d1z]-xx[Eyin+d2z]);
 
                 //Y Faraday
                 ff[Byin]=xx[Byin]-bb[Byin]+gammad*(xx[Exin+d1z]-xx[Exin+d2z])-alpha*(xx[Ezin+d1x]-xx[Ezin+d2x]);
 
                 //Z Faraday
-                ff[Bzin]=xx[Bzin]-bb[Bzin]+alpha*(xx[Eyin+d1x]-xx[Eyin+d2x])-beta*(xx[Exin+d1y]-xx[Exin+d2y]);
+                ff[Bzin]=xx[Bzin]-bb[Bzin]+alpha*(xx[Eyin+d1x]-xx[Eyin+d2x])-betad*(xx[Exin+d1y]-xx[Exin+d2y]);
 
                 //X Ampere
-                ff[jxin]=dt*mu*xx[jxin]+gammad*(xx[Byin+d1z]-xx[Byin+d2z])-beta*(xx[Bzin+d1y]-xx[Bzin+d2y]);
+                ff[jxin]=dt*mu*xx[jxin]+gammad*(xx[Byin+d1z]-xx[Byin+d2z])-betad*(xx[Bzin+d1y]-xx[Bzin+d2y]);
 
                 //Y Ampere
                 ff[jyin]=dt*mu*xx[jyin]+alpha*(xx[Bzin+d1x]-xx[Bzin+d2x])-gammad*(xx[Bxin+d1z]-xx[Bxin+d2z]);
 
                 //Z Ampere
-                ff[jzin]=dt*mu*xx[jzin]+beta*(xx[Bxin+d1y]-xx[Bxin+d2y])-alpha*(xx[Byin+d1x]-xx[Byin+d2x]);
+                ff[jzin]=dt*mu*xx[jzin]+betad*(xx[Bxin+d1y]-xx[Bxin+d2y])-alpha*(xx[Byin+d1x]-xx[Byin+d2x]);
 
                 //limiting procedure
-                qlimx=0.25*pow(xx[Tin],2.5)*(conductivity[0]*alpha*(xx[Tin+d1x]-xx[Tin+d2x])+conductivity[1]*beta*(xx[Tin+d1y]-xx[Tin+d2y])+conductivity[2]*gammad*(xx[Tin+d1z]-xx[Tin+d2z]))/dt+0.5*xx[Tin]*(thermoelectric[0]*xx[jxin]+thermoelectric[1]*xx[jyin]+thermoelectric[2]*xx[jzin]);
-                qlimy=0.25*pow(xx[Tin],2.5)*(conductivity[3]*alpha*(xx[Tin+d1x]-xx[Tin+d2x])+conductivity[4]*beta*(xx[Tin+d1y]-xx[Tin+d2y])+conductivity[5]*gammad*(xx[Tin+d1z]-xx[Tin+d2z]))/dt+0.5*xx[Tin]*(thermoelectric[3]*xx[jxin]+thermoelectric[4]*xx[jyin]+thermoelectric[5]*xx[jzin]);
-                qlimz=0.25*pow(xx[Tin],2.5)*(conductivity[6]*alpha*(xx[Tin+d1x]-xx[Tin+d2x])+conductivity[7]*beta*(xx[Tin+d1y]-xx[Tin+d2y])+conductivity[8]*gammad*(xx[Tin+d1z]-xx[Tin+d2z]))/dt+0.5*xx[Tin]*(thermoelectric[6]*xx[jxin]+thermoelectric[7]*xx[jyin]+thermoelectric[8]*xx[jzin]);
+                qlimx=0.25*pow(xx[Tin],2.5)*(conductivity[0]*alpha*(xx[Tin+d1x]-xx[Tin+d2x])+conductivity[1]*betad*(xx[Tin+d1y]-xx[Tin+d2y])+conductivity[2]*gammad*(xx[Tin+d1z]-xx[Tin+d2z]))/dt+0.5*xx[Tin]*(thermoelectric[0]*xx[jxin]+thermoelectric[1]*xx[jyin]+thermoelectric[2]*xx[jzin]);
+                qlimy=0.25*pow(xx[Tin],2.5)*(conductivity[3]*alpha*(xx[Tin+d1x]-xx[Tin+d2x])+conductivity[4]*betad*(xx[Tin+d1y]-xx[Tin+d2y])+conductivity[5]*gammad*(xx[Tin+d1z]-xx[Tin+d2z]))/dt+0.5*xx[Tin]*(thermoelectric[3]*xx[jxin]+thermoelectric[4]*xx[jyin]+thermoelectric[5]*xx[jzin]);
+                qlimz=0.25*pow(xx[Tin],2.5)*(conductivity[6]*alpha*(xx[Tin+d1x]-xx[Tin+d2x])+conductivity[7]*betad*(xx[Tin+d1y]-xx[Tin+d2y])+conductivity[8]*gammad*(xx[Tin+d1z]-xx[Tin+d2z]))/dt+0.5*xx[Tin]*(thermoelectric[6]*xx[jxin]+thermoelectric[7]*xx[jyin]+thermoelectric[8]*xx[jzin]);
 
                 qmag=sqrt(pow(qlimx,2.0)+pow(qlimy,2.0)+pow(qlimz,2.0));
                 qfs=flim*bb[nin]*bb[Tin];
