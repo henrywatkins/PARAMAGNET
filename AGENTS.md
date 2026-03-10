@@ -8,7 +8,6 @@
 - `src/io/` contains HDF5 output code.
 - `tests/unit/` holds deterministic unit tests; `tests/integration/` covers CLI and end-to-end behavior.
 - `examples/` contains runnable `.config` cases; `docs/` contains the current user and developer documentation.
-- Legacy PETSc-era reference sources still exist in `src/` and `doc/`, but the active build targets the modern `pmagnet` code path defined by CMake.
 
 ## Build, Test, and Development Commands
 - `cmake -S . -B build/debug-clang -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_COMPILER=clang++ -DPMAGNET_BUILD_TESTS=ON`: configure a local debug build.

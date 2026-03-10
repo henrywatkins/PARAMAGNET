@@ -1,13 +1,11 @@
 # pmagnet
 
-`pmagnet` is the modernized successor to the original PARAMAGNET laser-plasma solver. The project is moving from a PETSc + makefile workflow to a C++17, CMake-based application with:
+`pmagnet` is the modernized successor to the original PARAMAGNET laser-plasma solver. The project uses a C++17, CMake-based application workflow with:
 
 - a config-driven command-line interface
 - structured HDF5 output for restart and analysis
 - third-party dependencies managed through standard CMake discovery
 - unit and integration testing with Catch2
-
-The repository still contains the legacy `src/` and `doc/` content from the original codebase. New user-facing documentation lives in [`docs/`](./docs), and the intended workflow is the one described below.
 
 ## Overview
 
@@ -169,12 +167,3 @@ Contributor expectations for the modernized project:
 5. Verify the generated HDF5 output and metadata.
 
 Development notes and conventions live in [`docs/development.md`](./docs/development.md).
-
-## Legacy Content
-
-The repository still includes:
-
-- `src/Global.cpp`, `src/Initial.cpp`, and related legacy source files
-- `doc/`, the original Sphinx documentation for the PETSc/makefile workflow
-
-Those files are useful for migration reference, but they do not describe the target `pmagnet` user experience.

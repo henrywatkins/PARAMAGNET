@@ -1,6 +1,6 @@
 # Development
 
-This project is moving toward a standard C++17, CMake, and test-driven workflow. The documentation here describes the expected contributor path even while parts of the legacy solver remain in the repository.
+This project follows a standard C++17, CMake, and test-driven workflow. The documentation here describes the expected contributor path for the current codebase.
 
 ## Configure and Build
 
@@ -81,6 +81,5 @@ Check for:
 
 - `README.md` is the primary entry point for users.
 - `docs/` holds the current Markdown documentation.
-- `doc/` is legacy Sphinx material from the PETSc/makefile version and should not be extended for the new workflow unless the documentation system is intentionally migrated.
 
 When updating docs, prefer describing the target `pmagnet` interface rather than the historical compile-time configuration model.
