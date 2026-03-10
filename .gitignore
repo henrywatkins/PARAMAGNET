@@ -1,0 +1,8 @@
+build/
+output/
+*.h5
+*.gcda
+*.gcno
+*.profraw
+*.profdata
+.DS_Store

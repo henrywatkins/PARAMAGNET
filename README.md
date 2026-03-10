@@ -1,45 +1,180 @@
-## PARAMAGNET
-Long-Pulse Laser-Plasma physics simulation code
------------------------------------------------
+# pmagnet
 
-This code has been written to simulate laser-plasma interactions in the long (~1ns) pulse regime. Given the collisionality of this regime allows us to model the plasma using MagnetoHydrodynamics (MHD) coupled to a Paraxial laser solver.   
+`pmagnet` is the modernized successor to the original PARAMAGNET laser-plasma solver. The project is moving from a PETSc + makefile workflow to a C++17, CMake-based application with:
 
-Prerequisites:
---------------
+- a config-driven command-line interface
+- structured HDF5 output for restart and analysis
+- third-party dependencies managed through standard CMake discovery
+- unit and integration testing with Catch2
 
-- [PETSc](https://www.mcs.anl.gov/petsc/) - this has been tested with version 3.8
-- [OpenMP](https://www.openmp.org/)
+The repository still contains the legacy `src/` and `doc/` content from the original codebase. New user-facing documentation lives in [`docs/`](./docs), and the intended workflow is the one described below.
 
-How to install/compile:
------------------------
+## Overview
 
-Clone the repository and cd into the main directory. Ensure the environment variables are set for the PETSc directory; this should be in the .bashrc file. Install with the command `make all`. This will create a binary in the bin directory.
+The target project structure is:
 
-How to define a simulation problem:
------------------------------------
+```text
+.
+|-- cmake/              # CMake helpers and dependency logic
+|-- docs/               # Markdown documentation for users and contributors
+|-- examples/           # Example configuration files and sample runs
+|-- src/
+|   |-- app/            # CLI entry points and argument parsing
+|   |-- core/           # Shared data structures and utilities
+|   |-- io/             # HDF5 readers/writers and serialization
+|   |-- physics/        # Material models and transport
+|   `-- solver/         # Time integration and numerics
+`-- tests/
+    |-- unit/
+    `-- integration/
+```
 
-Modify the files Initial.cpp and Global.cpp to set the initial condition and simulation parameters respectively. 
+## Requirements
 
-The Global.cpp file contains global variables that are set at compile time. 
-The `Physical State` section contains definitions of:
-* the reference density `n0`,
-* the reference temperature `T0`, 
-* the ionization state `Z`(which at present only works up to Z=8),
-* the period of the simulation (in seconds)
-* the physical dimensions of the simulation box (x,y,z, in metres)
-The `Collisional Parameters` should not be changed.
-The `Mesh Variables` section contains a set of parameters that set the mesh parameters. The only ones that should be changed are the variables `m,nx,ny,nz` which set the number of timesteps and the number of cells in x,y,z respectively.
-The `Laser Variables` section contains the parameters for the laser solver. The parameters one can change are:
-* The wavelength `wl` in metres,
-* The intensity `Intensity` in watts per square metre,
-The `Output Varibales` section defines whether a field should be saved to file as output from the simulation, and `tfrac` defines how many steps there are between output dumps (`tfrac=10` means output is dumped every 10 timesteps).
-The `Boundary conditions` section defines the boundaries in x, y and z.
+Core build requirements:
 
-In the Inital.cpp file one can set the initial profile of the various fields. To set a profile, find the discrete form of the profile on a cartesian mesh (with cell position i,j,k for the x,y and z dimensions respectively). Ensure the profile is set in normalised units. The `initvalue` array contains the intial state of the code, with the indicies `nin` representing number density, `Tin` temperature, `Vxin` the x velocity and `Bxin` the magnetic field in x. The laser field is defined on the `z=0` boundary, as such only profiles with `k=0` should be used. 
+- C++17-capable compiler
+- CMake 3.24 or newer
+- HDF5 development package
+- Boost development package with `program_options`
+- Eigen 3
 
-Once all modifications to the Global and Initial files are complete, recompile the source using `make all`.
+Test dependency:
 
-How to run:
------------
+- Catch2 3.x
 
-Set the number of OpenMP threads using `OPENMP_NUM_THREADS=N` where the number of threads is N. Run with the command `./bin/MAGNET`. The output can be found in raw ASCII format and VTK format in the `output` directory.
+Typical Linux package names:
+
+```bash
+sudo apt install build-essential cmake ninja-build libhdf5-dev libboost-program-options-dev libeigen3-dev catch2
+```
+
+If your platform packages HDF5 or Catch2 differently, point CMake at those installations with `CMAKE_PREFIX_PATH` or package-specific variables.
+
+## Build
+
+Use an out-of-source CMake build:
+
+```bash
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build build
+```
+
+The main executable is expected at:
+
+```text
+build/pmagnet
+```
+
+Preferred presets when Clang is available:
+
+```bash
+cmake --preset debug
+cmake --build --preset debug
+```
+
+Useful explicit CMake options during development:
+
+```bash
+cmake -S . -B build -G Ninja \
+  -DCMAKE_BUILD_TYPE=Debug \
+  -DPMAGNET_BUILD_TESTS=ON \
+  -DCMAKE_CXX_COMPILER=clang++
+```
+
+## Test
+
+Build tests and run them through CTest:
+
+```bash
+cmake -S . -B build -G Ninja -DPMAGNET_BUILD_TESTS=ON -DCMAKE_CXX_COMPILER=clang++
+cmake --build build
+ctest --test-dir build --output-on-failure
+```
+
+Expected test layers:
+
+- `tests/unit`: small, deterministic tests for math, parsing, and model components
+- `tests/integration`: end-to-end runs that validate config loading, solver execution, and output generation
+
+## Quickstart
+
+The new workflow is configuration-first: simulation setup belongs in an input file, not in compiled source.
+
+Example run:
+
+```bash
+./build/pmagnet examples/input.config
+```
+
+Typical command pattern:
+
+```bash
+./build/pmagnet --threads 8 --output-dir output path/to/case.config
+```
+
+Recommended case layout:
+
+```text
+case/
+|-- input.config
+|-- output/
+`-- notes.txt
+```
+
+What a config usually controls:
+
+- mesh size and domain extents
+- physical constants and normalization
+- initial and boundary conditions
+- laser or source terms
+- timestep controls and stopping criteria
+- output cadence, variables, and file naming
+
+See [`docs/configuration.md`](./docs/configuration.md) for the implemented INI schema.
+
+## Output Overview
+
+The modernized codebase writes analysis-friendly HDF5 output instead of ad hoc ASCII dumps. A run typically produces:
+
+- one metadata-rich HDF5 file per run
+- console progress for timestep diagnostics
+- time-series field datasets inside the HDF5 file
+
+Suggested output layout:
+
+```text
+output/
+`-- pmagnet.h5
+```
+
+The HDF5 file contains:
+
+- run metadata and serialized config
+- mesh coordinates
+- time-series datasets
+- field datasets such as density, temperature, velocity, magnetic field, current, heat flow, and laser intensity
+- solver diagnostics such as residual norms and iteration counts
+
+See [`docs/output-format.md`](./docs/output-format.md) for naming and dataset guidance.
+
+## Development Workflow
+
+Contributor expectations for the modernized project:
+
+1. Configure with tests enabled.
+2. Add or update tests before changing solver behavior.
+3. Build and run `ctest`.
+4. Exercise at least one config-driven smoke case.
+5. Verify the generated HDF5 output and metadata.
+
+Development notes and conventions live in [`docs/development.md`](./docs/development.md).
+
+## Legacy Content
+
+The repository still includes:
+
+- `src/Global.cpp`, `src/Initial.cpp`, and related legacy source files
+- `doc/`, the original Sphinx documentation for the PETSc/makefile workflow
+
+Those files are useful for migration reference, but they do not describe the target `pmagnet` user experience.
