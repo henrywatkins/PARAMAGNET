@@ -20,8 +20,14 @@ find_package(Boost 1.74 REQUIRED COMPONENTS program_options)
 find_package(Eigen3 3.4 REQUIRED NO_MODULE)
 find_package(HDF5 REQUIRED COMPONENTS CXX)
 
+set(PMAGNET_HAS_OPENMP OFF)
 if(PMAGNET_ENABLE_OPENMP)
-    find_package(OpenMP REQUIRED)
+    find_package(OpenMP QUIET)
+    if(OpenMP_CXX_FOUND)
+        set(PMAGNET_HAS_OPENMP ON)
+    else()
+        message(WARNING "OpenMP requested, but no compatible runtime was found. Building without OpenMP.")
+    endif()
 endif()
 
 add_library(
@@ -51,7 +57,7 @@ target_link_libraries(
         Eigen3::Eigen
         ${HDF5_LIBRARIES})
 
-if(PMAGNET_ENABLE_OPENMP)
+if(PMAGNET_HAS_OPENMP)
     target_link_libraries(pmagnet_core PUBLIC OpenMP::OpenMP_CXX)
     target_compile_definitions(pmagnet_core PUBLIC PMAGNET_USE_OPENMP=1)
 endif()
