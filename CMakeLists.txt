@@ -13,6 +13,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 option(PMAGNET_BUILD_TESTS "Build unit and integration tests" ON)
 option(PMAGNET_ENABLE_OPENMP "Enable OpenMP acceleration" ON)
 option(PMAGNET_WARNINGS_AS_ERRORS "Treat warnings as errors" OFF)
+option(PMAGNET_ENABLE_VIZ_HELPERS "Enable optional visualization helper targets" ON)
 
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 
@@ -27,6 +28,35 @@ if(PMAGNET_ENABLE_OPENMP)
         set(PMAGNET_HAS_OPENMP ON)
     else()
         message(WARNING "OpenMP requested, but no compatible runtime was found. Building without OpenMP.")
+    endif()
+endif()
+
+set(PMAGNET_HAS_VIZ_TOOLS OFF)
+if(PMAGNET_ENABLE_VIZ_HELPERS)
+    find_program(PMAGNET_H5TOTXT_EXECUTABLE NAMES h5totxt)
+    find_program(PMAGNET_GNUPLOT_EXECUTABLE NAMES gnuplot)
+    if(PMAGNET_H5TOTXT_EXECUTABLE AND PMAGNET_GNUPLOT_EXECUTABLE)
+        set(PMAGNET_HAS_VIZ_TOOLS ON)
+        message(STATUS
+            "Visualization helpers enabled (h5totxt: ${PMAGNET_H5TOTXT_EXECUTABLE}, "
+            "gnuplot: ${PMAGNET_GNUPLOT_EXECUTABLE})")
+        add_custom_target(
+            viz-tools-info
+            COMMAND "${PMAGNET_H5TOTXT_EXECUTABLE}" -h
+            COMMAND "${PMAGNET_GNUPLOT_EXECUTABLE}" --version
+            COMMENT "Reporting visualization tools used by examples/viz scripts"
+            VERBATIM)
+        add_custom_target(
+            viz-smoke
+            COMMAND "${PMAGNET_H5TOTXT_EXECUTABLE}" -h
+            COMMAND "${PMAGNET_GNUPLOT_EXECUTABLE}" --version
+            COMMAND "${CMAKE_COMMAND}" -E echo "Visualization tools are available."
+            COMMENT "Running a lightweight visualization-tool smoke check"
+            VERBATIM)
+    else()
+        message(WARNING
+            "Visualization tools not fully available. Install h5utils (h5totxt) "
+            "and gnuplot to use examples/viz scripts.")
     endif()
 endif()
 

@@ -60,6 +60,16 @@ The exact tooling may evolve, but contributors should expect a workflow built ar
 - `Catch2` for test authoring
 - formatting and linting tools as configured by the project
 
+Optional visualization tooling for HDF5 post-processing scripts:
+
+- `h5totxt` (from `h5utils`)
+- `gnuplot`
+
+When both are installed and `PMAGNET_ENABLE_VIZ_HELPERS=ON`, CMake exposes:
+
+- `viz-tools-info` target for tool/version reporting
+- `viz-smoke` target for a lightweight availability check
+
 If formatting or linting targets are added later, document them in this file and in the root README.
 
 ## Smoke Validation

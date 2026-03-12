@@ -1,5 +1,6 @@
 build/
 output/
+examples/viz/out/
 *.h5
 *.gcda
 *.gcno

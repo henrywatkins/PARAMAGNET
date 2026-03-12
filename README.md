@@ -47,6 +47,12 @@ Typical Linux package names:
 sudo apt install build-essential cmake ninja-build libhdf5-dev libboost-program-options-dev libeigen3-dev catch2
 ```
 
+Optional visualization helpers used by example plotting scripts:
+
+```bash
+sudo apt install h5utils gnuplot
+```
+
 If your platform packages HDF5 or Catch2 differently, point CMake at those installations with `CMAKE_PREFIX_PATH` or package-specific variables.
 
 ## Build
@@ -77,6 +83,7 @@ Useful explicit CMake options during development:
 cmake -S . -B build -G Ninja \
   -DCMAKE_BUILD_TYPE=Debug \
   -DPMAGNET_BUILD_TESTS=ON \
+  -DPMAGNET_ENABLE_VIZ_HELPERS=ON \
   -DCMAKE_CXX_COMPILER=clang++
 ```
 
@@ -155,6 +162,21 @@ The HDF5 file contains:
 - solver diagnostics such as residual norms and iteration counts
 
 See [`docs/output-format.md`](./docs/output-format.md) for naming and dataset guidance.
+
+## Quick Visualization
+
+The repository includes helper scripts in `examples/viz/` that read HDF5 output with `h5totxt` and generate plots via `gnuplot`.
+
+Examples:
+
+```bash
+examples/viz/plot_density_slice.sh --input output/pmagnet.h5 --step 0 --plane 0
+examples/viz/plot_residual_vs_time.sh --input output/pmagnet.h5 --logy
+examples/viz/plot_velocity_component_slice.sh --input output/pmagnet.h5 --step 0 --plane 0 --component 2
+examples/viz/animate_density_over_time.sh --input output/pmagnet.h5 --plane 0
+```
+
+Generated images are written under `examples/viz/out/` by default.
 
 ## Development Workflow
 
