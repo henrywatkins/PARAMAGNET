@@ -26,6 +26,11 @@ reference_temperature=3.2e-18
 ionization=1
 flux_limiter=0.06
 
+[physics]
+enable_plasma_solver=true
+enable_laser_solver=true
+enable_dissipation=true
+
 [mesh]
 nx=64
 ny=4
@@ -62,6 +67,7 @@ output_path=output/pmagnet.h5
 write_laser_complex=false
 
 [initial]
+profile=uniform
 density=1.0
 temperature=1.0
 vx=0.0
@@ -70,6 +76,12 @@ vz=0.0
 bx=0.0
 by=0.0
 bz=0.0
+perturbation_amplitude=0.1
+background_bx=1.0
+phase=0.0
+orszag_tang_density=0.22104853207207686
+orszag_tang_pressure=0.13262911924324611
+orszag_tang_b0=0.28209479177387814
 ```
 
 An example file is provided at [`examples/input.config`](../examples/input.config).
@@ -89,6 +101,13 @@ An example file is provided at [`examples/input.config`](../examples/input.confi
 - Transport model switches
 - Equation-of-state or closure model selection
 
+`physics`
+
+- Runtime switches for model components
+- `enable_plasma_solver` controls whether the Newton plasma solve advances fields
+- `enable_laser_solver` controls whether the paraxial laser solve advances fields
+- `enable_dissipation` gates collisional/dissipative source terms in coupled updates
+
 `time`
 
 - Number of timesteps
@@ -104,7 +123,14 @@ An example file is provided at [`examples/input.config`](../examples/input.confi
 
 `initial`
 
-- Uniform initial values for density, temperature, velocity, and magnetic field
+- `profile=uniform|circular_alfven|orszag_tang|gaussian_beam`
+- `uniform`: constant density/temperature/velocity/magnetic field from scalar keys
+- `circular_alfven`: exact circularly polarized Alfvén perturbation on a uniform background
+- `orszag_tang`: canonical Orszag-Tang vortex fields with configurable constants
+- `gaussian_beam`: uniform plasma plus Gaussian laser-envelope seed
+- Shared optional parameters:
+  - `perturbation_amplitude`, `background_bx`, `phase`
+  - `orszag_tang_density`, `orszag_tang_pressure`, `orszag_tang_b0`
 
 `boundary`
 
@@ -113,7 +139,7 @@ An example file is provided at [`examples/input.config`](../examples/input.confi
 
 `laser`
 
-- On/off switch
+- Wavelength/intensity/beam parameters (laser runtime activation is controlled by `[physics].enable_laser_solver`)
 - Wavelength, intensity, pulse timing, focal parameters
 - Absorption or coupling options
 

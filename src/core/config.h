@@ -15,11 +15,24 @@ enum class BoundaryType {
     outflow
 };
 
+enum class InitialProfile {
+    uniform,
+    circular_alfven,
+    orszag_tang,
+    gaussian_beam
+};
+
 struct PhysicalConfig {
     double reference_density = 1.0e26;
     double reference_temperature = 20.0 * 1.6e-19;
     int ionization = 1;
     double flux_limiter = 0.06;
+};
+
+struct PhysicsConfig {
+    bool enable_plasma_solver = true;
+    bool enable_laser_solver = true;
+    bool enable_dissipation = true;
 };
 
 struct MeshConfig {
@@ -65,6 +78,7 @@ struct OutputConfig {
 };
 
 struct InitialConditionConfig {
+    InitialProfile profile = InitialProfile::uniform;
     double density = 1.0;
     double temperature = 1.0;
     double vx = 0.0;
@@ -73,6 +87,12 @@ struct InitialConditionConfig {
     double bx = 0.0;
     double by = 0.0;
     double bz = 0.0;
+    double perturbation_amplitude = 0.1;
+    double background_bx = 1.0;
+    double phase = 0.0;
+    double orszag_tang_density = 0.22104853207207686;
+    double orszag_tang_pressure = 0.13262911924324611;
+    double orszag_tang_b0 = 0.28209479177387814;
 };
 
 struct RuntimeConfig {
@@ -84,6 +104,7 @@ struct RuntimeConfig {
 
 struct SimulationConfig {
     PhysicalConfig physical;
+    PhysicsConfig physics;
     MeshConfig mesh;
     TimeConfig time;
     SolverConfig solver;
@@ -100,5 +121,7 @@ void validate_config(const SimulationConfig& config);
 std::string serialize_config(const SimulationConfig& config);
 BoundaryType boundary_type_from_string(const std::string& value);
 std::string to_string(BoundaryType value);
+InitialProfile initial_profile_from_string(const std::string& value);
+std::string to_string(InitialProfile value);
 
 }  // namespace pmagnet

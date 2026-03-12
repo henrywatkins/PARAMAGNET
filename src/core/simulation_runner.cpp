@@ -55,8 +55,19 @@ int SimulationRunner::run() const {
     for (std::size_t step = 1; step < config_.time.steps; ++step) {
         State laser_state = current;
         auto start = std::chrono::steady_clock::now();
-        paraxial_solver.advance(grid, config_, laser_state);
-        auto result = newton_solver.solve(grid, current, laser_state);
+        if (config_.physics.enable_laser_solver) {
+            paraxial_solver.advance(grid, config_, laser_state);
+        }
+
+        solver::SolveResult result{State(grid), 0, 0.0};
+        if (config_.physics.enable_plasma_solver) {
+            result = newton_solver.solve(grid, current, laser_state);
+        } else {
+            result.next_state.values() = current.values();
+            result.next_state.laser_values() = laser_state.laser_values();
+            result.nonlinear_iterations = 0;
+            result.residual_norm = 0.0;
+        }
         auto stop = std::chrono::steady_clock::now();
 
         current = result.next_state;

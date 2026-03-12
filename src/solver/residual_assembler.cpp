@@ -36,9 +36,11 @@ void ResidualAssembler::build_target(const Grid& grid,
             for (std::size_t i = 1; i + 1 < grid.nx(); ++i) {
                 const double density = previous.at(Variable::density, i, j, k);
                 const double temperature = previous.at(Variable::temperature, i, j, k);
-                const double laser_norm = std::norm(laser_state.laser(i, j, k));
-                const double absorption =
-                    dt * ib_constant_ * density * density * laser_norm / std::pow(temperature, 1.5);
+                double absorption = 0.0;
+                if (config_.physics.enable_dissipation) {
+                    const double laser_norm = std::norm(laser_state.laser(i, j, k));
+                    absorption = dt * ib_constant_ * density * density * laser_norm / std::pow(temperature, 1.5);
+                }
                 target.at(Variable::temperature, i, j, k) = std::max(temperature - absorption, 1.0e-12);
             }
         }

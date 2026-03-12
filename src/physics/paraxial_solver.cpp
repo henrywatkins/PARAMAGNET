@@ -28,7 +28,7 @@ ParaxialSolver::ParaxialSolver(const SimulationConfig& config) {
     nc_ = omega_ * omega_ * kPi * 1.0e-4 / density;
 }
 
-void ParaxialSolver::advance(const Grid& grid, const SimulationConfig&, State& state) const {
+void ParaxialSolver::advance(const Grid& grid, const SimulationConfig& config, State& state) const {
     if (grid.nx() < 3 || grid.ny() < 3 || grid.nz() < 3) {
         throw std::invalid_argument("Grid must have interior cells for paraxial solve");
     }
@@ -50,14 +50,15 @@ void ParaxialSolver::advance(const Grid& grid, const SimulationConfig&, State& s
                 const double temperature = state.at(Variable::temperature, i, j, k);
                 const double re1 = -2.0 * grid.dz() / (grid.dx() * grid.dx()) +
                                    wn_ * wn_ * grid.dz() * 0.5 * (1.0 - density) / nc_;
-                const double im1 =
-                    4.0 * wn_ + wn_ * wn_ * grid.dz() * 0.5 * density * density /
-                                    (nc_ * omega_ * tei0_ * std::pow(temperature, 1.5));
+                const double collisional_term =
+                    config.physics.enable_dissipation
+                        ? wn_ * wn_ * grid.dz() * 0.5 * density * density /
+                              (nc_ * omega_ * tei0_ * std::pow(temperature, 1.5))
+                        : 0.0;
+                const double im1 = 4.0 * wn_ + collisional_term;
                 const double re2 = 2.0 * grid.dz() / (grid.dy() * grid.dy()) -
                                    wn_ * wn_ * grid.dz() * 0.5 * (1.0 - density) / nc_;
-                const double im2 =
-                    4.0 * wn_ - wn_ * wn_ * grid.dz() * 0.5 * density * density /
-                                    (nc_ * omega_ * tei0_ * std::pow(temperature, 1.5));
+                const double im2 = 4.0 * wn_ - collisional_term;
                 diagonal[i - 1] = {re1, im1};
                 rhs[i - 1] = a4 * (state.laser(i, j + 1, k) + state.laser(i, j - 1, k)) +
                              std::complex<double>(re2, im2) * state.laser(i, j, k);
@@ -83,14 +84,15 @@ void ParaxialSolver::advance(const Grid& grid, const SimulationConfig&, State& s
                 const double temperature = state.at(Variable::temperature, i, j, k);
                 const double re1 = -2.0 * grid.dz() / (grid.dy() * grid.dy()) +
                                    wn_ * wn_ * grid.dz() * 0.5 * (1.0 - density) / nc_;
-                const double im1 =
-                    4.0 * wn_ + wn_ * wn_ * grid.dz() * 0.5 * density * density /
-                                    (nc_ * omega_ * tei0_ * std::pow(temperature, 1.5));
+                const double collisional_term =
+                    config.physics.enable_dissipation
+                        ? wn_ * wn_ * grid.dz() * 0.5 * density * density /
+                              (nc_ * omega_ * tei0_ * std::pow(temperature, 1.5))
+                        : 0.0;
+                const double im1 = 4.0 * wn_ + collisional_term;
                 const double re2 = 2.0 * grid.dz() / (grid.dx() * grid.dx()) -
                                    wn_ * wn_ * grid.dz() * 0.5 * (1.0 - density) / nc_;
-                const double im2 =
-                    4.0 * wn_ - wn_ * wn_ * grid.dz() * 0.5 * density * density /
-                                    (nc_ * omega_ * tei0_ * std::pow(temperature, 1.5));
+                const double im2 = 4.0 * wn_ - collisional_term;
                 diagonal[j - 1] = {re1, im1};
                 rhs[j - 1] = b4 * (state.laser(i + 1, j, k + 1) + state.laser(i - 1, j, k + 1)) +
                              std::complex<double>(re2, im2) * state.laser(i, j, k + 1);

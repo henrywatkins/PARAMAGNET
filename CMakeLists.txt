@@ -95,9 +95,11 @@ if(PMAGNET_BUILD_TESTS)
         tests/unit/config_tests.cpp
         tests/unit/grid_tests.cpp
         tests/unit/hdf5_layout_tests.cpp
+        tests/unit/initial_conditions_tests.cpp
         tests/unit/paraxial_solver_tests.cpp
         tests/unit/transport_coefficients_tests.cpp
-        tests/integration/cli_contract_tests.cpp)
+        tests/integration/cli_contract_tests.cpp
+        tests/integration/case_workflow_tests.cpp)
     target_link_libraries(pmagnet_tests PRIVATE pmagnet_core Catch2::Catch2WithMain)
 
     include(Catch)
