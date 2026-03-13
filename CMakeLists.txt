@@ -126,6 +126,7 @@ if(PMAGNET_BUILD_TESTS)
         tests/unit/grid_tests.cpp
         tests/unit/hdf5_layout_tests.cpp
         tests/unit/initial_conditions_tests.cpp
+        tests/unit/newton_solver_tests.cpp
         tests/unit/paraxial_solver_tests.cpp
         tests/unit/transport_coefficients_tests.cpp
         tests/integration/cli_contract_tests.cpp

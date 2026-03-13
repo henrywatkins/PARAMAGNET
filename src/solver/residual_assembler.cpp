@@ -2,10 +2,7 @@
 
 #include "core/variables.h"
 
-#include <Eigen/SparseCore>
-
 #include <cmath>
-#include <vector>
 
 namespace pmagnet::solver {
 
@@ -14,7 +11,7 @@ namespace {
 constexpr double kSpeedOfLight = 3.0e8;
 constexpr double kPi = 3.14159265358979323846;
 
-}  // namespace
+} // namespace
 
 ResidualAssembler::ResidualAssembler(const SimulationConfig& config) : config_(config) {
     const double omega = 2.0 * kPi * kSpeedOfLight / config.laser.wavelength;
@@ -22,10 +19,8 @@ ResidualAssembler::ResidualAssembler(const SimulationConfig& config) : config_(c
                    (omega * omega * kPi * 1.0e-4);
 }
 
-void ResidualAssembler::build_target(const Grid& grid,
-                                     const State& previous,
-                                     const State& laser_state,
-                                     State& target) const {
+void ResidualAssembler::build_target(const Grid& grid, const State& previous,
+                                     const State& laser_state, State& target) const {
     target.values() = previous.values();
     target.laser_values() = laser_state.laser_values();
 
@@ -39,9 +34,11 @@ void ResidualAssembler::build_target(const Grid& grid,
                 double absorption = 0.0;
                 if (config_.physics.enable_dissipation) {
                     const double laser_norm = std::norm(laser_state.laser(i, j, k));
-                    absorption = dt * ib_constant_ * density * density * laser_norm / std::pow(temperature, 1.5);
+                    absorption = dt * ib_constant_ * density * density * laser_norm /
+                                 std::pow(temperature, 1.5);
                 }
-                target.at(Variable::temperature, i, j, k) = std::max(temperature - absorption, 1.0e-12);
+                target.at(Variable::temperature, i, j, k) =
+                    std::max(temperature - absorption, 1.0e-12);
             }
         }
     }
@@ -51,10 +48,4 @@ Eigen::VectorXd ResidualAssembler::evaluate(const State& current, const State& t
     return current.values() - target.values();
 }
 
-Eigen::SparseMatrix<double> ResidualAssembler::identity_jacobian(Eigen::Index size) const {
-    Eigen::SparseMatrix<double> matrix(size, size);
-    matrix.setIdentity();
-    return matrix;
-}
-
-}  // namespace pmagnet::solver
+} // namespace pmagnet::solver
