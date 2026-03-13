@@ -33,6 +33,7 @@ class Hdf5RunWriter {
 
     H5::H5File file_;
     Grid grid_;
+    std::size_t records_written_ = 0;
 };
 
 }  // namespace pmagnet::io

@@ -55,31 +55,35 @@ void Hdf5RunWriter::write_timestep(std::size_t step,
                                    double time_value,
                                    const State& state,
                                    const solver::SolveResult& result) {
-    append_scalar_time_dataset("/time/steps", step, static_cast<double>(step));
-    append_scalar_time_dataset("/time/values", step, time_value);
-    append_scalar_time_dataset("/derived/nonlinear_iterations",
-                               step,
-                               static_cast<double>(result.nonlinear_iterations));
-    append_scalar_time_dataset("/derived/residual_norm", step, result.residual_norm);
+    const std::size_t record = records_written_;
 
-    append_scalar_dataset("/fields/density", step, state.scalar_field(Variable::density));
-    append_scalar_dataset("/fields/temperature", step, state.scalar_field(Variable::temperature));
+    append_scalar_time_dataset("/time/steps", record, static_cast<double>(step));
+    append_scalar_time_dataset("/time/values", record, time_value);
+    append_scalar_time_dataset("/derived/nonlinear_iterations",
+                               record,
+                               static_cast<double>(result.nonlinear_iterations));
+    append_scalar_time_dataset("/derived/residual_norm", record, result.residual_norm);
+
+    append_scalar_dataset("/fields/density", record, state.scalar_field(Variable::density));
+    append_scalar_dataset("/fields/temperature", record, state.scalar_field(Variable::temperature));
     append_vector_dataset("/fields/velocity",
-                          step,
+                          record,
                           state.vector_field(Variable::vx, Variable::vy, Variable::vz));
     append_vector_dataset("/fields/electric_field",
-                          step,
+                          record,
                           state.vector_field(Variable::ex, Variable::ey, Variable::ez));
     append_vector_dataset("/fields/magnetic_field",
-                          step,
+                          record,
                           state.vector_field(Variable::bx, Variable::by, Variable::bz));
     append_vector_dataset("/fields/current",
-                          step,
+                          record,
                           state.vector_field(Variable::jx, Variable::jy, Variable::jz));
     append_vector_dataset("/fields/heat_flow",
-                          step,
+                          record,
                           state.vector_field(Variable::qx, Variable::qy, Variable::qz));
-    append_scalar_dataset("/fields/laser_intensity", step, state.laser_intensity());
+    append_scalar_dataset("/fields/laser_intensity", record, state.laser_intensity());
+
+    ++records_written_;
 }
 
 std::string Hdf5RunWriter::default_schema_description() {
